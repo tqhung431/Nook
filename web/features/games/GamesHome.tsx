@@ -4,7 +4,7 @@
 // the party quiz and the quick games. Each section's own tab has more (leaderboards, lobbies, rules).
 
 import { useT } from "@/lib/i18n/I18nProvider";
-import { AlleyCard, BrawlCard, ChessCard, CloudPathCard, Grid, QuickGames, QuizCard, Section, SproutCard, TwoUp, VillageCard } from "./GameCards";
+import { AlleyCard, BrawlCard, ChessCard, CloudPathCard, Grid, GunnySection, QuickGames, QuizCard, Section, SproutCard, TwoUp, VillageCard } from "./GameCards";
 
 export function GamesHome() {
   const t = useT();
@@ -24,6 +24,7 @@ export function GamesHome() {
           <ChessCard />
         </Grid>
       </Section>
+      <GunnySection />
       <Section title={t("Party")} href="/arcade-online" more={t("Rooms")}>
         <TwoUp>
           <QuizCard />

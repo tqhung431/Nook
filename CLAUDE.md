@@ -109,6 +109,10 @@ Read this first in every session. It carries the context from the sessions that 
   31: Companion = Nook's helper. `api/src/ai/guide.ts` (one entry per app; keep it true when apps change) indexed as
   knowledge kind "guide"; `isAboutMusic()` drops songs for other questions; `pickSources()` sends cards AFTER the
   answer (songs/tips it names, the app it's about). Fake Ollama answers from guide entries too.
+  After 31: Gunny link. The owner also runs a Gunny server (separate repo `tqhung431/DDTank41-Linux`, often on a
+  temporary trycloudflare.com address), so its address is a site setting, not .env: `site_settings` key "gunny",
+  `GET /api/gunny` (everyone), `PUT /api/admin/gunny {url}` (http/https only, "" removes; admin log), Admin → Nook →
+  Gunny card. Games shows `GunnySection` (a BigCard with `external`: new tab, noopener) only when an address is set.
   Next (plan): Stage 32 Mầm Thú part 2 (battles and swaps between people, 18 more sproutlings, the garden).
   Older plan notes: tidy menus +
   English-first games (Vân Lộ = "Cloud Path" in English, "Vân Lộ" in Vietnamese, never "Đường Mây"), then Mầm Thú part 2.

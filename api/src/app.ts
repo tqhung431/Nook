@@ -25,7 +25,7 @@ import { musicRouter } from "./routes/music.js";
 import { sessionsRouter } from "./routes/sessions.js";
 import { openApiDocument } from "./openapi.js";
 import { accessRouter } from "./routes/access.js";
-import { adminToolsRouter, bannerRouter, reportsRouter } from "./routes/admin.js";
+import { adminToolsRouter, bannerRouter, gunnyRouter, reportsRouter } from "./routes/admin.js";
 import { adminRouter, alleyRouter, brawlRouter, chessRouter, tvRouter, villageRouter } from "./routes/arena.js";
 import { tipsRouter } from "./routes/tips.js";
 import { watchRouter } from "./routes/watch.js";
@@ -85,6 +85,7 @@ export function createApp() {
   app.use("/api/admin", adminToolsRouter); // Stage 27: the Admin page
   app.use("/api/reports", reportsRouter); // Stage 27
   app.use("/api/banner", bannerRouter); // Stage 27
+  app.use("/api/gunny", gunnyRouter); // the Gunny card in Games
   app.use("/api/tv", tvRouter);
   app.use("/api/chess", chessRouter);
   app.use("/api/alley", alleyRouter); // Stage 23

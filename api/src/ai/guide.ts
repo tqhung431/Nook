@@ -22,7 +22,7 @@ export const GUIDE: GuideEntry[] = [
     id: "games",
     title: "Games",
     href: "/games",
-    text: "All of Nook's games in one app. Quick games: six short games with high scores (Hungry Worm, Silly Pairs and more). Party: Quiz Party, answer fastest against everyone in the room. Together, live with friends: Firecracker Alley (party maze for 2–4, drop firecrackers), Keep the Village (tower defense, alone or with a friend), Night Market Brawl (co-op action for 1–4, works with a gamepad) and Chess (play someone on Nook or Nook itself at 4 levels). Adventures with saves: Cloud Path (a cultivation adventure, turn by turn) and Sproutlings (befriend creatures and wake six shrines). Leaderboards shows every game's best players.",
+    text: "All of Nook's games in one app. Quick games: six short games with high scores (Hungry Worm, Silly Pairs and more). Party: Quiz Party, answer fastest against everyone in the room. Together, live with friends: Firecracker Alley (party maze for 2–4, drop firecrackers), Keep the Village (tower defense, alone or with a friend), Night Market Brawl (co-op action for 1–4, works with a gamepad) and Chess (play someone on Nook or Nook itself at 4 levels). Adventures with saves: Cloud Path (a cultivation adventure, turn by turn) and Sproutlings (befriend creatures and wake six shrines). Leaderboards shows every game's best players. When the admin has linked it, a Gunny card opens the family's own Gunny server (a turn-based shooting game) in a new tab.",
   },
   {
     id: "messages",

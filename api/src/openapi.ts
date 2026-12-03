@@ -17,7 +17,7 @@ import { bookEdits, bookFields, dayBody, habitFields, habitsQuery, pagesBody, st
 import { beforeQuery, commentBody, editBody, messageBody, newGroup, postBody } from "./routes/hobby.js";
 import { peopleQuery } from "./routes/messages.js";
 import { codeBody, nameBody, newMeBody, pinBody, preferences, signInBody } from "./routes/me.js";
-import { bannerBody, confirmBody, lockBody, pauseBody, reportAction, reportBody } from "./routes/admin.js";
+import { bannerBody, confirmBody, gunnyBody, lockBody, pauseBody, reportAction, reportBody } from "./routes/admin.js";
 import { chartQuery, edits, uploadFields } from "./routes/music.js";
 import { newSession, summaryQuery } from "./routes/sessions.js";
 import { entryBody, searchQuery } from "./routes/watch.js";
@@ -56,6 +56,7 @@ export const ENDPOINTS: Endpoint[] = [
   { method: "delete", path: "/api/me/devices/{id}", tag: "You", summary: "Sign one device out (\"others\": every one but this)", who: "name" },
   { method: "post", path: "/api/reports", tag: "Nook", summary: "Report a post, comment, chat message or private message to the admin", who: "name", body: reportBody },
   { method: "get", path: "/api/banner", tag: "Nook", summary: "The admin's message on every page, if any" },
+  { method: "get", path: "/api/gunny", tag: "Nook", summary: "The address of the family's Gunny game server, if the admin set one" },
   // Stage 27: the Admin page (the admin only)
   { method: "get", path: "/api/admin/people", tag: "Admin", summary: "Everyone: joined, last seen, PIN, paused, devices", who: "name" },
   { method: "patch", path: "/api/admin/people/{id}", tag: "Admin", summary: "Rename someone", who: "name", body: nameBody },
@@ -70,6 +71,7 @@ export const ENDPOINTS: Endpoint[] = [
   { method: "get", path: "/api/admin/scores", tag: "Admin", summary: "The top Mini Arcade scores", who: "name" },
   { method: "delete", path: "/api/admin/scores/{id}", tag: "Admin", summary: "Remove a score", who: "name" },
   { method: "put", path: "/api/admin/banner", tag: "Admin", summary: "Set the message on every page (empty removes it)", who: "name", body: bannerBody },
+  { method: "put", path: "/api/admin/gunny", tag: "Admin", summary: "Set the Gunny game server's address shown in Games (empty removes it)", who: "name", body: gunnyBody },
   { method: "get", path: "/api/admin/storage", tag: "Admin", summary: "Space used by songs and chat pictures, and free disk space", who: "name" },
   { method: "post", path: "/api/admin/cleanup", tag: "Admin", summary: "Run the daily cleanup now", who: "name" },
   { method: "get", path: "/api/admin/log", tag: "Admin", summary: "The admin log", who: "name" },

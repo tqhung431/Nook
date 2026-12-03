@@ -432,12 +432,20 @@ const SIGN_IN_HOW = { new: tx("New name"), pin: tx("Name and PIN"), code: tx("De
 function NookTab() {
   const t = useT();
   const banner = useAsync(A.getBanner);
+  const gunny = useAsync(A.getGunny);
   const storage = useAsync(A.getStorage);
   const log = useAsync(A.getLog);
   const signIns = useAsync(A.getSignIns);
   const [text, setText] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const value = text ?? banner.data?.text ?? "";
+  const [gunnyUrl, setGunnyUrl] = useState<string | null>(null);
+  const [gunnyNote, setGunnyNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const gunnyValue = gunnyUrl ?? gunny.data?.url ?? "";
+  const saveGunny = (url: string) =>
+    A.setGunny(url)
+      .then(() => (setGunnyUrl(url), setGunnyNote({ ok: true, text: url ? t("Games shows the Gunny card.") : t("The Gunny card is gone.") }), gunny.reload(), log.reload()))
+      .catch(() => setGunnyNote({ ok: false, text: t("That isn't a web address. It starts with https:// or http://.") }));
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
       <Card>
@@ -461,6 +469,36 @@ function NookTab() {
             )}
           </div>
           {note && <p className="text-sm text-emerald-600 dark:text-emerald-400">{note}</p>}
+        </form>
+      </Card>
+      <Card>
+        <CardHeader title={t("Gunny")} subtitle={t("The address of our Gunny game server. Games shows a card that opens it in a new tab.")} />
+        <form
+          className="flex flex-col gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void saveGunny(gunnyValue.trim());
+          }}
+        >
+          <Input
+            label={t("Address")}
+            value={gunnyValue}
+            onChange={(e) => setGunnyUrl(e.target.value)}
+            maxLength={300}
+            inputMode="url"
+            placeholder="https://….trycloudflare.com/index.htm"
+          />
+          <div className="flex gap-2">
+            <Button type="submit" size="sm" variant="primary">
+              {t("Save")}
+            </Button>
+            {gunny.data?.url && (
+              <Button type="button" size="sm" variant="ghost" onClick={() => void saveGunny("")}>
+                {t("Remove the card")}
+              </Button>
+            )}
+          </div>
+          {gunnyNote && <p className={cn("text-sm", gunnyNote.ok ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400")}>{gunnyNote.text}</p>}
         </form>
       </Card>
       <Card>

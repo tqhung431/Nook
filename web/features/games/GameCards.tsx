@@ -11,16 +11,20 @@ import { LanternHead } from "@/features/arena/alley/LanternHead";
 import { Piece } from "@/features/arena/chess/pieces";
 import { Creature } from "@/features/arena/sprout/Creature";
 import { GAMES } from "@/features/arcade/games";
+import { getGunny } from "@/lib/api/admin";
 import { cn } from "@/lib/cn";
 import { useLang, useT } from "@/lib/i18n/I18nProvider";
 import { realmName } from "./van-lo/logic/player";
 import { loadLocal } from "./van-lo/logic/save";
 
-function BigCard(props: { href: string; className: string; kicker: string; title: string; text: string; art: ReactNode; action?: string }) {
+function BigCard(props: { href: string; className: string; kicker: string; title: string; text: string; art: ReactNode; action?: string; external?: boolean }) {
   const t = useT();
+  // A game on another server opens in a new tab, with no access back to Nook's page
+  const Tag = props.external ? "a" : Link;
   return (
-    <Link
+    <Tag
       href={props.href}
+      {...(props.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className={cn(
         "group relative flex min-h-48 flex-col overflow-hidden rounded-3xl p-6 text-white shadow-card transition hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none",
         props.className,
@@ -35,7 +39,7 @@ function BigCard(props: { href: string; className: string; kicker: string; title
       <span className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-bold">
         {props.action ?? t("Play")} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" aria-hidden="true" />
       </span>
-    </Link>
+    </Tag>
   );
 }
 
@@ -167,6 +171,35 @@ export function CloudPathCard() {
         </span>
       </div>
     </Link>
+  );
+}
+
+// The family's Gunny server (a separate game, DDTank41-Linux, set up by the admin under Admin → Nook). The section stays
+// hidden until there is an address: no setup hints for people who can't change it.
+export function GunnySection() {
+  const t = useT();
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    getGunny()
+      .then((r) => setUrl(r.url))
+      .catch(() => setUrl(null));
+  }, []);
+  if (!url) return null;
+  return (
+    <Section title={t("Gunny")}>
+      <TwoUp>
+        <BigCard
+          href={url}
+          external
+          className="bg-linear-to-br from-sky-700 via-cyan-600 to-lime-500"
+          kicker={t("Turn-based shooting · on our own server")}
+          title={t("Gunny")}
+          text={t("Aim, mind the wind, and fire at the other team.")}
+          action={t("Open in a new tab")}
+          art={<span className="text-7xl">🎯💥</span>}
+        />
+      </TwoUp>
+    </Section>
   );
 }
 

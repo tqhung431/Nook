@@ -13,6 +13,7 @@
 // DELETE /api/admin/songs/:id                     remove a song and its file
 // GET    /api/admin/scores                        the top Mini Arcade scores · DELETE /api/admin/scores/:id
 // PUT    /api/admin/banner            { text }    a message on every page ("" = none)
+// PUT    /api/admin/gunny             { url }     the address of the family's Gunny game server ("" = none)
 // GET    /api/admin/storage                       space used by songs and chat pictures
 // POST   /api/admin/cleanup                       run the daily cleanup now
 // GET    /api/admin/log                           the admin log
@@ -22,6 +23,7 @@
 // For everyone:
 // POST   /api/reports                 { kind, id, reason }   report a post, comment, chat message or private message
 // GET    /api/banner                                         the admin's banner, if any
+// GET    /api/gunny                                          the Gunny game server's address, if the admin set one
 
 import { statfs } from "node:fs/promises";
 import { readdir, stat } from "node:fs/promises";
@@ -64,6 +66,7 @@ import { nameBody } from "./me.js";
 export const adminToolsRouter = Router();
 export const reportsRouter = Router();
 export const bannerRouter = Router();
+export const gunnyRouter = Router();
 
 // Every admin tool needs the admin
 adminToolsRouter.use(async (req, _res, next) => {
@@ -145,6 +148,8 @@ export const pauseBody = z.object({ days: z.union([z.literal(0), z.literal(1), z
 export const lockBody = z.object({ locked: z.boolean() });
 export const reportAction = z.object({ action: z.enum(["keep", "delete"]) });
 export const bannerBody = z.object({ text: z.string().trim().max(200) });
+// An http(s) address, or "" to remove it
+export const gunnyBody = z.object({ url: z.string().trim().pipe(z.union([z.literal(""), z.url({ protocol: /^https?$/ }).max(300)])) });
 export const confirmBody = z.object({ confirm: z.string() });
 
 adminToolsRouter.post("/people/:id/pause", async (req, res) => {
@@ -349,6 +354,25 @@ adminToolsRouter.put("/banner", async (req, res) => {
   await logAdmin(req, text ? "set the banner" : "removed the banner", text);
   broadcast("banner:changed", { text: text || null });
   res.json({ text: text || null });
+});
+
+// The family's Gunny server (a separate game, DDTank41-Linux): Games shows a card that opens it in a new tab. Its address
+// changes when it runs on a temporary tunnel, so the admin sets it here instead of in .env.
+const GUNNY = "gunny";
+gunnyRouter.get("/", async (_req, res) => {
+  const [row] = await db.select().from(siteSettings).where(eq(siteSettings.key, GUNNY));
+  const url = (row?.value as { url?: string } | undefined)?.url ?? "";
+  res.json({ url: url || null });
+});
+
+adminToolsRouter.put("/gunny", async (req, res) => {
+  const { url } = gunnyBody.parse(req.body);
+  await db
+    .insert(siteSettings)
+    .values({ key: GUNNY, value: { url } })
+    .onConflictDoUpdate({ target: siteSettings.key, set: { value: { url }, updatedAt: new Date() } });
+  await logAdmin(req, url ? "set the Gunny address" : "removed the Gunny address", url);
+  res.json({ url: url || null });
 });
 
 async function folderSize(dir: string): Promise<{ bytes: number; files: number }> {

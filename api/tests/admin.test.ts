@@ -156,6 +156,25 @@ describe("the Admin page", () => {
     expect(JSON.stringify(chat)).toContain("a friendly one");
   });
 
+  it("the Gunny address: anyone reads it, only the admin sets it, http(s) only", async () => {
+    expect((await request(app).get("/api/gunny")).body.url).toBeNull();
+    const ann = await person("Ann");
+    expect((await ann.agent.put("/api/admin/gunny").send({ url: "https://game.example.com" })).status).toBe(403);
+
+    const boss = await admin();
+    const set = await boss.agent.put("/api/admin/gunny").send({ url: "  https://seasonal-deck-organisms-sf.trycloudflare.com/index.htm  " });
+    expect(set.status).toBe(200);
+    expect((await request(app).get("/api/gunny")).body.url).toBe("https://seasonal-deck-organisms-sf.trycloudflare.com/index.htm");
+    for (const url of ["javascript:alert(1)", "ftp://game.example.com", "not an address", `https://x.example.com/${"a".repeat(300)}`]) {
+      expect((await boss.agent.put("/api/admin/gunny").send({ url })).status).toBe(400);
+    }
+    expect((await request(app).get("/api/gunny")).body.url).toBe("https://seasonal-deck-organisms-sf.trycloudflare.com/index.htm");
+    await boss.agent.put("/api/admin/gunny").send({ url: "" });
+    expect((await request(app).get("/api/gunny")).body.url).toBeNull();
+    const log = (await boss.agent.get("/api/admin/log")).body as { action: string }[];
+    expect(log.map((l) => l.action)).toEqual(expect.arrayContaining(["set the Gunny address", "removed the Gunny address"]));
+  });
+
   it("banner, storage, scores, health and cleanup", async () => {
     const boss = await admin();
     expect((await request(app).get("/api/banner")).body.text).toBeNull();

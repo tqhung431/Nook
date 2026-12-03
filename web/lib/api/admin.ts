@@ -41,6 +41,7 @@ export const deleteSongAsAdmin = (id: number) => apiFetch<void>(`/api/admin/song
 export const getScores = () => apiFetch<AdminScore[]>("/api/admin/scores");
 export const deleteScore = (id: number) => apiFetch<void>(`/api/admin/scores/${id}`, json("DELETE"));
 export const setBanner = (text: string) => apiFetch<{ text: string | null }>("/api/admin/banner", json("PUT", { text }));
+export const setGunny = (url: string) => apiFetch<{ url: string | null }>("/api/admin/gunny", json("PUT", { url }));
 export const getStorage = () => apiFetch<Storage>("/api/admin/storage");
 export const runCleanup = () => apiFetch<{ queued: boolean }>("/api/admin/cleanup", json("POST"));
 export const getLog = () => apiFetch<LogLine[]>("/api/admin/log");
@@ -52,3 +53,5 @@ export const getHealth = () => apiFetch<Health>("/api/admin/health");
 // For everyone
 export const report = (kind: Report["kind"], id: number, reason = "") => apiFetch<{ reported: boolean }>("/api/reports", json("POST", { kind, id, reason }));
 export const getBanner = () => apiFetch<{ text: string | null }>("/api/banner");
+// The family's Gunny game server, a separate game the admin links to from Games
+export const getGunny = () => apiFetch<{ url: string | null }>("/api/gunny");
