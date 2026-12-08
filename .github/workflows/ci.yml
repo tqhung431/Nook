@@ -122,6 +122,24 @@ jobs:
             BASE_URL=https://localhost MIN=90 MIN_PERF=80 npm run lighthouse
       - name: Load test (k6, 50 people at once)
         run: docker run --rm --network host -v "$PWD/quality/k6:/k6:ro" -e BASE_URL=http://127.0.0.1 -e WRITES=1 grafana/k6:1.3.0 run --quiet /k6/load.js
+      # Moving Nook to another computer: back up, wipe every container, volume and setting, restore, compare
+      - name: Back up, wipe everything, restore (backup.sh / restore.sh)
+        run: |
+          set -e
+          people() { docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "select count(*) from users"'; }
+          before=$(people)
+          ./backup.sh
+          cp .env /tmp/env.before
+          docker compose down -v
+          rm .env
+          ./restore.sh backups/nook-backup-*.tar.gz --yes
+          docker compose up -d --wait --wait-timeout 180
+          after=$(people)
+          echo "people before: $before, after: $after"
+          test "$before" -gt 0 && test "$before" = "$after"
+          cmp .env /tmp/env.before # the backup's settings came back (same database password)
+          curl -fsSk https://localhost/api/tips | grep -q '"slug":"one-thing"'
+          echo "✓ Nook moved: same people, same settings"
       - name: Keep the test reports
         if: always()
         uses: actions/upload-artifact@v4

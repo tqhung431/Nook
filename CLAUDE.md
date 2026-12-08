@@ -109,6 +109,12 @@ Read this first in every session. It carries the context from the sessions that 
   31: Companion = Nook's helper. `api/src/ai/guide.ts` (one entry per app; keep it true when apps change) indexed as
   knowledge kind "guide"; `isAboutMusic()` drops songs for other questions; `pickSources()` sends cards AFTER the
   answer (songs/tips it names, the app it's about). Fake Ollama answers from guide entries too.
+  Backup/move (after 31): `backup.sh`/`restore.sh` (+ .cmd) at the repo root → one tar.gz with database.sql.gz
+  (pg_dump --no-owner in the db container), media.tar (`docker compose run --entrypoint tar api` on /app/media), env,
+  manifest. Restore: new computer takes the backup's .env, drops schemas public+drizzle, loads the dump, refills media,
+  FLUSHALL Valkey, runs start.sh (migrations bring old backups up to date). CI Docker job does backup → down -v →
+  restore → compare. docs/backup.md. The sandbox CAN run dockerd (`dockerd &`); images must be built with
+  `docker build --network host` + proxy build args + the CA in the Dockerfile (test copy only, never in the repo).
   Next (plan): Stage 32 Mầm Thú part 2 (battles and swaps between people, 18 more sproutlings, the garden).
   Older plan notes: tidy menus +
   English-first games (Vân Lộ = "Cloud Path" in English, "Vân Lộ" in Vietnamese, never "Đường Mây"), then Mầm Thú part 2.

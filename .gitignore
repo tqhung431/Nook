@@ -4,3 +4,7 @@ music-import/*
 
 # Valkey/Redis snapshot, written when a local server runs in this folder
 dump.rdb
+
+# Backups made by ./backup.sh (everyone's data and your .env passwords)
+backups/
+nook-backup-*.tar.gz

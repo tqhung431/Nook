@@ -36,7 +36,7 @@ HTML page to a full system. Every stage has an explainer in [docs/](#stages).
 ## Contents
 
 [Install](#install-from-scratch) · [Settings](#settings-the-env-file) · [Extras: AI and Grafana](#optional-extras-ai-and-grafana) ·
-[Away from home](#use-nook-away-from-home) · [Upgrade](#upgrade-to-the-latest-version) · [Stop and clean up](#stop-and-clean-up) · [Problems?](#problems) ·
+[Away from home](#use-nook-away-from-home) · [Upgrade](#upgrade-to-the-latest-version) · [Back up and move](#back-up-and-move-nook) · [Stop and clean up](#stop-and-clean-up) · [Problems?](#problems) ·
 [What runs, and why](#what-runs-and-why) · [Coming from MyWeb](#coming-from-myweb) · [For developers](#for-developers) · [Stages](#stages) · [Licence](#licence)
 
 ## Install from scratch
@@ -145,6 +145,18 @@ docker compose up -d --build  # rebuild and restart (or run the start script)
 - New settings may have been added: compare your `.env` with `.env.example` and copy what you want.
 - To also update the programs Nook builds on (PostgreSQL, Caddy, Ollama...): `docker compose pull`, then `docker compose up -d --build`.
 
+## Back up and move Nook
+
+One file with the database, the songs and pictures, and your `.env`, to keep a copy or move Nook to another computer:
+
+```bash
+./backup.sh                               # Windows: backup.cmd   → backups/nook-backup-<date>.tar.gz
+./restore.sh nook-backup-<date>.tar.gz    # Windows: restore.cmd  (on the new computer, in the Nook folder)
+```
+
+Everyone keeps their name, PIN, posts, chats, scores and saves. Step by step, nightly backups, and what to check
+after a move: **[docs/backup.md](docs/backup.md)**. The file holds everyone's data and your passwords: keep it private.
+
 ## Stop and clean up
 
 | What | Command | Your data |
@@ -154,7 +166,7 @@ docker compose up -d --build  # rebuild and restart (or run the start script)
 | Start it again | `docker compose up -d` (or the start script) | ✅ kept |
 | Free disk space from old builds | `docker builder prune -f` and `docker image prune -f` | ✅ kept |
 | Delete only the AI models (they download again when needed) | `docker volume rm nook_ollama-models` | ✅ rest kept |
-| **Start over**: delete all data | `docker compose down -v` | ❌ **everything deleted**: people, songs, history, posts, AI models |
+| **Start over**: delete all data (make a backup first: `./backup.sh`) | `docker compose down -v` | ❌ **everything deleted**: people, songs, history, posts, AI models |
 | Also delete Nook's images | `docker compose down -v --rmi local` | ❌ everything deleted |
 | Remove Nook completely | the command above, then delete the `Nook` folder | ❌ |
 
