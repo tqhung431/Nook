@@ -144,6 +144,8 @@ docker compose up -d --build  # rebuild and restart (or run the start script)
 - The database is updated automatically when the API starts, so there's nothing else to run.
 - New settings may have been added: compare your `.env` with `.env.example` and copy what you want.
 - To also update the programs Nook builds on (PostgreSQL, Caddy, Ollama...): `docker compose pull`, then `docker compose up -d --build`.
+- Or let `./deploy.sh` do it: backup, update, health check, and it goes back to the old version if the new one doesn't start.
+  GitHub can run it for you after every merge: **[docs/deploy-auto.md](docs/deploy-auto.md)** (optional).
 
 ## Back up and move Nook
 

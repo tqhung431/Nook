@@ -115,6 +115,10 @@ Read this first in every session. It carries the context from the sessions that 
   FLUSHALL Valkey, runs start.sh (migrations bring old backups up to date). CI Docker job does backup → down -v →
   restore → compare. docs/backup.md. The sandbox CAN run dockerd (`dockerd &`); images must be built with
   `docker build --network host` + proxy build args + the CA in the Dockerfile (test copy only, never in the repo).
+  Auto-deploy: `deploy.sh` (lock, refuses hand edits / non-main, backup to backups/before-deploy (keeps 5), ff-merge,
+  `up -d --build`, health check of api/web/arena from inside the api container, rollback + exit 1) run by
+  `.github/workflows/deploy.yml` (after green CI on main pushes or by hand; off while vars.DEPLOY_HOST is empty; SSH from a
+  GitHub runner, optional Tailscale `tag:ci` for a home PC; never a self-hosted runner: the repo is public). docs/deploy-auto.md.
   Next (plan): Stage 32 Mầm Thú part 2 (battles and swaps between people, 18 more sproutlings, the garden).
   Older plan notes: tidy menus +
   English-first games (Vân Lộ = "Cloud Path" in English, "Vân Lộ" in Vietnamese, never "Đường Mây"), then Mầm Thú part 2.
