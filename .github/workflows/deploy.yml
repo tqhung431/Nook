@@ -1,0 +1,71 @@
+# Auto-deploy: after every merge into main that passed CI, GitHub logs in to the computer that runs Nook (over SSH)
+# and runs ./deploy.sh there: backup, update, rebuild, restart, check, and go back if the new version doesn't start.
+#
+# Off until it's set up: it only runs when the repository variable DEPLOY_HOST exists. Setup: docs/deploy-auto.md
+#   Secrets:   DEPLOY_SSH_KEY (private key, restricted to deploy.sh on the server), DEPLOY_KNOWN_HOSTS (ssh-keyscan)
+#   Variables: DEPLOY_HOST, DEPLOY_USER, DEPLOY_PATH (default ~/Nook), DEPLOY_PORT (default 22)
+#   Nook on a home PC: never open a port on the router. Set DEPLOY_VIA_TAILSCALE=true and the secrets
+#   TS_OAUTH_CLIENT_ID / TS_OAUTH_SECRET: GitHub's machine joins your Tailscale network just for the deploy.
+# Run it by hand: Actions → Deploy → Run workflow.
+
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# One deploy at a time, in order; never cancel one halfway
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Update the Nook server
+    # Only when set up, only for main, only after CI passed on a push (a merge), or when started by hand
+    if: >-
+      vars.DEPLOY_HOST != '' && (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' ||
+      github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    # Settings → Environments → production can require your approval before each deploy (optional)
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - name: Join your Tailscale network (Nook on a home PC)
+        if: vars.DEPLOY_VIA_TAILSCALE == 'true'
+        uses: tailscale/github-action@v3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: SSH key
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$KEY" ] || [ -z "$KNOWN_HOSTS" ]; then
+            echo "::error::Add the secrets DEPLOY_SSH_KEY and DEPLOY_KNOWN_HOSTS (docs/deploy-auto.md)"
+            exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts # the server's own key: no "trust anyone" answers
+
+      - name: Deploy
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}
+          USER_NAME: ${{ vars.DEPLOY_USER }}
+          DIR: ${{ vars.DEPLOY_PATH || 'Nook' }}
+          PORT: ${{ vars.DEPLOY_PORT || '22' }}
+          # The commit CI checked (a newer merge deploys itself right after)
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "$PORT" -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30 \
+            "$USER_NAME@$HOST" "$DIR/deploy.sh $SHA"
