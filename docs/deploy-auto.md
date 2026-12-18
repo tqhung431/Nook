@@ -40,6 +40,29 @@ Never open router ports for this.
 
 ## Set it up
 
+### The quick way (Linux or macOS server)
+
+Nook must already be installed with `git clone` (see the README) and running, and the computer needs an SSH server.
+Run this on the server:
+
+```bash
+cd ~/Nook
+git pull
+./deploy/enable-auto-deploy.sh
+```
+
+The script does steps 1 and part of 2 below for you:
+- It checks Docker, the branch and the SSH server.
+- It makes the deploy key and locks it so it can only run `deploy.sh`.
+- It prints the exact secrets and variables to paste into GitHub. With Tailscale, it uses the Tailscale name.
+
+You still create the `production` environment in GitHub yourself and paste those values in.
+
+If the name it prints isn't how GitHub will reach the server (for example, a cloud server's public address), run it
+again with the right one: `DEPLOY_HOST=203.0.113.7 ./deploy/enable-auto-deploy.sh`. For another SSH port, add `DEPLOY_PORT=2222`.
+
+The manual steps follow, if you'd rather do it by hand.
+
 ### 1. On the server
 
 Nook must already be installed with `git clone` (see the README) and running. Pull once by hand so `deploy.sh` exists:
@@ -158,6 +181,7 @@ GitHub → **Actions** → **Deploy** → **Run workflow**. The log ends with on
 | A deliberately broken commit (the API exits at start) | Detected, rolled back to the previous version, all services healthy, exit code 1. |
 | Edited file, a commit not on `main`, an already-deployed commit, a held lock | Each refused with a clear message. |
 | The commit arriving through the forced SSH command (`SSH_ORIGINAL_COMMAND`) | Read correctly. |
+| `enable-auto-deploy.sh` on a real SSH server, then SSH with only the printed key and known_hosts, as the workflow does | Deploy ran. Other commands, a shell and port forwarding were refused. A wrong host key was rejected. Running the script twice didn't add the key twice. |
 
 Not tested:
 - The workflow itself against a real server, because there isn't one reachable from here.
